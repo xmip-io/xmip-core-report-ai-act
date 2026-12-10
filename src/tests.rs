@@ -9,18 +9,18 @@ use report::regulation::Tally;
 
 use crate::AiAct;
 
-fn found(composed: &Composed, name: &str) -> Finding {
+fn found<'c>(composed: &'c Composed, name: &str) -> Finding<'c> {
     composed
-        .probed_with(Box::new(AiAct))
-        .requirement(name)
+        .probed_with(&AiAct)
+        .into_requirement(name)
         .expect("an AI Act requirement")
         .finding
-        .clone()
 }
 
 #[test]
 fn every_requirement_cites_its_article_and_reads_at_three_levels() {
-    let probed = Composed::of(LOCATIONS).probed_with(Box::new(AiAct));
+    let composed = Composed::of(LOCATIONS);
+    let probed = composed.probed_with(&AiAct);
     assert_eq!(probed.regulation(), "AI Act");
     assert!(probed.title().contains("2024/1689") && probed.title().contains("2026/1744"));
     let rows: Vec<_> = probed.rows().collect();
@@ -35,7 +35,7 @@ fn every_requirement_cites_its_article_and_reads_at_three_levels() {
         }
     );
     assert_eq!(
-        Composed::of("").probed_with(Box::new(AiAct)).tally(),
+        Composed::of("").probed_with(&AiAct).tally(),
         Tally {
             evidence: 0,
             gap: 4,
@@ -46,7 +46,8 @@ fn every_requirement_cites_its_article_and_reads_at_three_levels() {
 
 #[test]
 fn which_locations_reach_an_ai_system_is_a_gap_the_deployers_inventory_closes() {
-    let reached = found(&Composed::of(LOCATIONS), "AI systems the flows reach");
+    let composed = Composed::of(LOCATIONS);
+    let reached = found(&composed, "AI systems the flows reach");
     assert_eq!(reached.state(), State::Gap);
     assert_eq!(
         reached.behind(),
@@ -93,7 +94,8 @@ fn what_the_deployer_does_is_a_gap_closed_outside_xmip() {
 
 #[test]
 fn oversight_is_outside_and_a_paused_subscription_holds_messages_for_review() {
-    let oversight = found(&Composed::of(LOCATIONS), "Human oversight");
+    let composed = Composed::of(LOCATIONS);
+    let oversight = found(&composed, "Human oversight");
     assert_eq!(oversight.state(), State::Gap);
     assert!(
         oversight.says().contains("2028-08-02"),
@@ -124,7 +126,8 @@ fn the_logs_rest_on_the_audit_and_their_window_is_the_retention_schedules() {
 
 #[test]
 fn what_a_send_location_carries_out_is_a_gap_naming_each() {
-    let disclosure = found(&Composed::of(LOCATIONS), "Disclosing generated content");
+    let composed = Composed::of(LOCATIONS);
+    let disclosure = found(&composed, "Disclosing generated content");
     assert_eq!(disclosure.state(), State::Gap);
     assert_eq!(
         disclosure.behind(),
